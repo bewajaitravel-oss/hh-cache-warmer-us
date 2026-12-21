@@ -20,8 +20,9 @@ on:
         description: "Max pages (desktop/mobile) or images (pictures), 0 = all"
         default: "0"
 
+# contents: write lets the run save its result file in results/ (GitHub's automatic token, no secret).
 permissions:
-  contents: read
+  contents: write
 
 # One cache at a time, like the n8n lock: a new run waits for the one in progress.
 concurrency:
@@ -52,3 +53,14 @@ jobs:
           MAX_PAGES: ${{ inputs.max || '0' }}
           MAX_IMAGES: ${{ inputs.max || '0' }}
         run: python3 warm.py "${{ steps.pick.outputs.job }}"
+      - name: Save the result in the repo
+        if: always()
+        run: |
+          git config user.name "cache-warmer-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -d results ] || { echo "No result file to save"; exit 0; }
+          git add results/
+          if git diff --cached --quiet; then echo "No result file to save"; exit 0; fi
+          git commit -m "Cache warmer US: ${{ steps.pick.outputs.job }} result"
+          for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done
+          exit 1
