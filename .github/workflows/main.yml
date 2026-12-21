@@ -1,6 +1,6 @@
 # HorizonHugo - Cache Warmer USA (QUIC.cloud PoPs near the GitHub servers, in the United States).
 # The Europe PoP is warmed by n8n at 3h/4h/5h and 15h/16h/17h Paris time.
-# Here: 9h/10h/11h and 21h/22h/23h Paris time (8/9/10 and 20/21/22 UTC in winter,
+# Here: 9h/10h and 21h/22h Paris time (8/9 and 20/21 UTC in winter,
 # one hour later in Paris in summer). GitHub cron is in UTC and can start a few minutes late.
 name: Cache Warmer USA
 
@@ -8,7 +8,8 @@ on:
   schedule:
     - cron: "0 8,20 * * *"   # desktop
     - cron: "0 9,21 * * *"   # mobile
-    - cron: "0 10,22 * * *"  # pictures
+    # No scheduled pictures job: ~5,000 images = ~25 GB a month of QUIC.cloud bandwidth (quota 100 GB).
+    # It can still be started by hand (Run workflow > pictures).
   workflow_dispatch:
     inputs:
       job:
@@ -44,7 +45,6 @@ jobs:
           case "$SCHEDULE" in
             "0 8,20 * * *")  job=desktop ;;
             "0 9,21 * * *")  job=mobile ;;
-            "0 10,22 * * *") job=pictures ;;
             *)               job="${INPUT_JOB:-desktop}" ;;
           esac
           echo "job=$job" >> "$GITHUB_OUTPUT"
