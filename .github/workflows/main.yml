@@ -1,0 +1,54 @@
+# HorizonHugo - Cache Warmer USA (QUIC.cloud PoPs near the GitHub servers, in the United States).
+# The Europe PoP is warmed by n8n at 3h/4h/5h and 15h/16h/17h Paris time.
+# Here: 9h/10h/11h and 21h/22h/23h Paris time (8/9/10 and 20/21/22 UTC in winter,
+# one hour later in Paris in summer). GitHub cron is in UTC and can start a few minutes late.
+name: Cache Warmer USA
+
+on:
+  schedule:
+    - cron: "0 8,20 * * *"   # desktop
+    - cron: "0 9,21 * * *"   # mobile
+    - cron: "0 10,22 * * *"  # pictures
+  workflow_dispatch:
+    inputs:
+      job:
+        description: "Which cache to warm"
+        type: choice
+        options: [desktop, mobile, pictures]
+        default: desktop
+      max:
+        description: "Max pages (desktop/mobile) or images (pictures), 0 = all"
+        default: "0"
+
+permissions:
+  contents: read
+
+# One cache at a time, like the n8n lock: a new run waits for the one in progress.
+concurrency:
+  group: cache-warmer
+  cancel-in-progress: false
+
+jobs:
+  warm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 58
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pick the job
+        id: pick
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
+          INPUT_JOB: ${{ inputs.job }}
+        run: |
+          case "$SCHEDULE" in
+            "0 8,20 * * *")  job=desktop ;;
+            "0 9,21 * * *")  job=mobile ;;
+            "0 10,22 * * *") job=pictures ;;
+            *)               job="${INPUT_JOB:-desktop}" ;;
+          esac
+          echo "job=$job" >> "$GITHUB_OUTPUT"
+      - name: Warm ${{ steps.pick.outputs.job }}
+        env:
+          MAX_PAGES: ${{ inputs.max || '0' }}
+          MAX_IMAGES: ${{ inputs.max || '0' }}
+        run: python3 warm.py "${{ steps.pick.outputs.job }}"
