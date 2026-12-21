@@ -10,6 +10,7 @@ Same logic as the n8n "Cache Warmer v2" workflow (w2UsxQutHOaUkUu8), which warms
 Only public URLs are requested. No secret or token is needed.
 Usage: python warm.py desktop|mobile|pictures   (env MAX_PAGES / MAX_IMAGES = 0 for all, a small number to test)
 """
+import gzip
 import json
 import os
 import re
@@ -44,10 +45,16 @@ START = time.time()
 
 def get(url, ua, accept):
     """GET and read the full response (a HEAD gives false cache hits). Returns (status, headers, body)."""
-    req = urllib.request.Request(url, headers={"User-Agent": ua, "Accept": accept})
+    # Accept-Encoding: gzip like a browser. Without it the CDN sends the full page (~630 KB instead of ~85 KB)
+    # and every byte counts against the QUIC.cloud bandwidth quota.
+    req = urllib.request.Request(url, headers={"User-Agent": ua, "Accept": accept, "Accept-Encoding": "gzip"})
     try:
         with urllib.request.urlopen(req, timeout=60) as r:
-            return r.status, {k.lower(): v for k, v in r.headers.items()}, r.read()
+            h = {k.lower(): v for k, v in r.headers.items()}
+            body = r.read()
+            if h.get("content-encoding", "").lower() == "gzip":
+                body = gzip.decompress(body)
+            return r.status, h, body
     except urllib.error.HTTPError as e:
         return e.code, {k.lower(): v for k, v in e.headers.items()}, b""
     except Exception as e:  # network error / timeout
