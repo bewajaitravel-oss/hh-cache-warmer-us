@@ -10,6 +10,7 @@ Same logic as the n8n "Cache Warmer v2" workflow (w2UsxQutHOaUkUu8), which warms
 Only public URLs are requested. No secret or token is needed.
 Usage: python warm.py desktop|mobile|pictures   (env MAX_PAGES / MAX_IMAGES = 0 for all, a small number to test)
 """
+import json
 import os
 import re
 import sys
@@ -18,6 +19,7 @@ import time
 import urllib.error
 import urllib.request
 from collections import Counter
+from datetime import datetime, timezone
 
 SITE = "https://horizonhugo.com"
 SITEMAP_INDEX = SITE + "/sitemap_index.xml"
@@ -33,6 +35,7 @@ IMG_WORKERS = 3
 IMG_PAUSE = 0.8
 DEADLINE_MIN = 53         # the GitHub job is killed at 58 min
 MAX_PAGES = int(os.environ.get("MAX_PAGES", "0"))
+REGION = os.environ.get("REGION", "US")  # Notion "Région" value; another runner (e.g. Brazil) sets its own
 MAX_IMAGES = int(os.environ.get("MAX_IMAGES", "0"))
 IMG_RE = re.compile(r"https?://horizonhugo\.com/wp-content/uploads/[^\x00-\x20\"'<>(),\\]+"
                     r"\.(?:avif|webp|jpe?g|png|gif)(?![A-Za-z0-9])", re.I)
@@ -71,29 +74,63 @@ def is_hit(h):
 
 
 def report(job, total, hit, miss, errors, pops, extra=None):
+    """Print the summary, add it to the GitHub run page, and save it as JSON
+    in results/YYYY-MM/ (read each week by the n8n workflow "Cache Warmer USA - Import Notion")."""
     minutes = round((time.time() - START) / 60, 1)
+    pop_text = ", ".join(f"{k} ({v})" for k, v in pops.most_common()) or "inconnu"
+    warnings = [i for items in (extra or {}).values() for i in items]
     lines = [
-        f"## {job} : {total} requests",
+        f"**{total} {'images' if job == 'pictures' else 'adresses du sitemap'}** ({job}, GitHub Actions).",
         "",
-        f"- Already in CDN cache (hit): {hit}",
-        f"- Put back in cache (miss): {miss}",
-        f"- Errors: {len(errors)}",
-        f"- Duration: {minutes} min",
-        "- PoP warmed: " + (", ".join(f"{k} ({v})" for k, v in pops.most_common()) or "unknown"),
+        f"- Déjà en cache CDN : {hit}",
+        f"- Remises en cache : {miss}",
+        f"- Erreurs : {len(errors)}",
+        f"- Durée : {minutes} min",
+        f"- Point de présence (PoP) réchauffé : {pop_text}",
     ]
     for title, items in (extra or {}).items():
         if items:
-            lines += ["", f"### {title}"] + [f"- {i}" for i in items[:50]]
+            lines += ["", f"## {title}"] + [f"- {i}" for i in items[:50]]
             if len(items) > 50:
-                lines.append(f"- ... and {len(items) - 50} more")
+                lines.append(f"- … et {len(items) - 50} autres")
     if errors:
-        lines += ["", "### Errors"] + [f"- {e}" for e in errors[:50]]
+        lines += ["", "## Erreurs"] + [f"- {e}" for e in errors[:50]]
+        if len(errors) > 50:
+            lines.append(f"- … et {len(errors) - 50} autres")
     text = "\n".join(lines)
     print(text)
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
         with open(summary, "a", encoding="utf-8") as f:
             f.write(text + "\n")
+
+    now = datetime.now(timezone.utc)
+    cache = {"desktop": "Desktop", "mobile": "Mobile", "pictures": "Pictures"}[job]
+    if errors:
+        status = "Attention" if job == "pictures" else "Erreurs"
+    else:
+        status = "Attention" if warnings else "OK"
+    result = {
+        "region": REGION,
+        "cache": cache,
+        "date": now.isoformat(timespec="seconds"),
+        "title": f"{REGION} — {cache} — passage du {now.strftime('%Y-%m-%d %H:%M')} UTC",
+        "status": status,
+        "pages": total,
+        "hit": hit,
+        "miss": miss,
+        "errors": len(errors),
+        "durationMin": minutes,
+        "pop": pop_text,
+        "markdown": text,
+    }
+    # One folder per month: the GitHub API lists at most 1,000 files per folder.
+    folder = os.path.join("results", now.strftime("%Y-%m"))
+    os.makedirs(folder, exist_ok=True)
+    path = os.path.join(folder, f"{now.strftime('%Y-%m-%d-%H%M')}-{REGION}-{job}.json")
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(result, f, ensure_ascii=False, indent=1)
+    print(f"Saved {path}")
 
 
 def warm_pages(job):
@@ -117,7 +154,7 @@ def warm_pages(job):
                 nocache.append(u)
         time.sleep(PAGE_PAUSE)
     report(job, len(urls), hit, miss, errors, pops,
-           {"Pages LiteSpeed refuses to cache": nocache, "Not visited (time limit)": skipped})
+           {"Pages que LiteSpeed refuse de mettre en cache": nocache, "Non visitées (limite de temps atteinte)": skipped})
 
 
 def warm_pictures():
@@ -163,7 +200,7 @@ def warm_pictures():
     for t in threads:
         t.join()
     report("pictures", len(images), state["hit"], state["miss"], errors, pops,
-           {"Not requested (time limit)": [f"{state['skipped']} images"] if state["skipped"] else []})
+           {"Non traitées (limite de temps atteinte)": [f"{state['skipped']} images"] if state["skipped"] else []})
     print(f"(images found in the HTML of {len(pages)} pages)")
 
 
