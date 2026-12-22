@@ -1,0 +1,14 @@
+{
+ "region": "US",
+ "cache": "Mobile",
+ "date": "2026-12-22T17:10:04+00:00",
+ "title": "US — Mobile — passage du 2026-12-22 17:10 UTC",
+ "status": "OK",
+ "pages": 423,
+ "hit": 1,
+ "miss": 422,
+ "errors": 0,
+ "durationMin": 37.5,
+ "pop": "ord149-hyb-worker.quic.cloud (423)",
+ "markdown": "**423 adresses du sitemap** (mobile, GitHub Actions).\n\n- Déjà en cache CDN : 1\n- Remises en cache : 422\n- Erreurs : 0\n- Durée : 37.5 min\n- Point de présence (PoP) réchauffé : ord149-hyb-worker.quic.cloud (423)"
+}
