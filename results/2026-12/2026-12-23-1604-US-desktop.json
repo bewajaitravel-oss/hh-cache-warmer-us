@@ -1,0 +1,14 @@
+{
+ "region": "US",
+ "cache": "Desktop",
+ "date": "2026-12-23T16:04:49+00:00",
+ "title": "US — Desktop — passage du 2026-12-23 16:04 UTC",
+ "status": "OK",
+ "pages": 423,
+ "hit": 105,
+ "miss": 318,
+ "errors": 0,
+ "durationMin": 37.7,
+ "pop": "ord149-hyb-worker.quic.cloud (423)",
+ "markdown": "**423 adresses du sitemap** (desktop, GitHub Actions).\n\n- Déjà en cache CDN : 105\n- Remises en cache : 318\n- Erreurs : 0\n- Durée : 37.7 min\n- Point de présence (PoP) réchauffé : ord149-hyb-worker.quic.cloud (423)"
+}
