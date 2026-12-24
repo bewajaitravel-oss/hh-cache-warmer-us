@@ -1,0 +1,14 @@
+{
+ "region": "US",
+ "cache": "Mobile",
+ "date": "2026-12-24T01:52:57+00:00",
+ "title": "US — Mobile — passage du 2026-12-24 01:52 UTC",
+ "status": "OK",
+ "pages": 423,
+ "hit": 1,
+ "miss": 422,
+ "errors": 0,
+ "durationMin": 38.5,
+ "pop": "NA-US-IAD-362 (423)",
+ "markdown": "**423 adresses du sitemap** (mobile, GitHub Actions).\n\n- Déjà en cache CDN : 1\n- Remises en cache : 422\n- Erreurs : 0\n- Durée : 38.5 min\n- Point de présence (PoP) réchauffé : NA-US-IAD-362 (423)"
+}
