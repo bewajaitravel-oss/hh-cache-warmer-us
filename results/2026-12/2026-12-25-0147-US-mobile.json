@@ -1,0 +1,14 @@
+{
+ "region": "US",
+ "cache": "Mobile",
+ "date": "2026-12-25T01:47:28+00:00",
+ "title": "US — Mobile — passage du 2026-12-25 01:47 UTC",
+ "status": "Erreurs",
+ "pages": 423,
+ "hit": 1,
+ "miss": 421,
+ "errors": 1,
+ "durationMin": 38.7,
+ "pop": "NA-US-IAD-362 (422)",
+ "markdown": "**423 adresses du sitemap** (mobile, GitHub Actions).\n\n- Déjà en cache CDN : 1\n- Remises en cache : 421\n- Erreurs : 1\n- Durée : 38.7 min\n- Point de présence (PoP) réchauffé : NA-US-IAD-362 (422)\n\n## Erreurs\n- 520 - https://horizonhugo.com/fr/voyage/vers/vietnam/lan-ha-baie-vs-ha-long-baie/"
+}
