@@ -1,0 +1,14 @@
+{
+ "region": "US",
+ "cache": "Desktop",
+ "date": "2026-12-25T16:02:02+00:00",
+ "title": "US — Desktop — passage du 2026-12-25 16:02 UTC",
+ "status": "OK",
+ "pages": 423,
+ "hit": 1,
+ "miss": 422,
+ "errors": 0,
+ "durationMin": 36.4,
+ "pop": "NA-US-SEA-HYBRID-253 (423)",
+ "markdown": "**423 adresses du sitemap** (desktop, GitHub Actions).\n\n- Déjà en cache CDN : 1\n- Remises en cache : 422\n- Erreurs : 0\n- Durée : 36.4 min\n- Point de présence (PoP) réchauffé : NA-US-SEA-HYBRID-253 (423)"
+}
