@@ -1,0 +1,14 @@
+{
+ "region": "US",
+ "cache": "Desktop",
+ "date": "2026-12-29T03:20:54+00:00",
+ "title": "US — Desktop — passage du 2026-12-29 03:20 UTC",
+ "status": "OK",
+ "pages": 423,
+ "hit": 423,
+ "miss": 0,
+ "errors": 0,
+ "durationMin": 36.6,
+ "pop": "NA-US-IAD-362 (423)",
+ "markdown": "**423 adresses du sitemap** (desktop, GitHub Actions).\n\n- Déjà en cache CDN : 423\n- Remises en cache : 0\n- Erreurs : 0\n- Durée : 36.6 min\n- Point de présence (PoP) réchauffé : NA-US-IAD-362 (423)"
+}
